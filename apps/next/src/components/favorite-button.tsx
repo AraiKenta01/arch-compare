@@ -35,7 +35,7 @@ export function FavoriteButton({ articleId, favorited, count, variant }: Props) 
         <>♥ {optimistic.count}</>
       ) : (
         <>
-          ♥&nbsp; {optimistic.favorited ? "Unfavorite" : "Favorite"} {variant === "post" ? "Post" : "Article"}{" "}
+          ♥ {optimistic.favorited ? "Unfavorite" : "Favorite"} {variant === "post" ? "Post" : "Article"}{" "}
           <span className="counter">({optimistic.count})</span>
         </>
       )}
