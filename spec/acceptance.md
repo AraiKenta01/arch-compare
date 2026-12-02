@@ -9,6 +9,7 @@
 - [ ] `spec/assets/conduit.css` を**無編集で**読み込んでいる。独自CSSを追加していない(インラインstyleも不可)
 - [ ] `<head>` に次のフォントを読み込んでいる(他のフォントやCSSフレームワークは追加しない)
   `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@400;700&family=Source+Sans+Pro:wght@300;400;600;700&display=swap">`
+- [ ] `<head>` に `<meta name="viewport" content="width=device-width, initial-scale=1">` を入れている
 - [ ] HTMLの構造とクラス名は Conduit の公式テンプレートに合わせている(https://docs.realworld.show/specifications/frontend/templates/)
 - [ ] お気に入りのハートは ionicons ではなく文字 `♥` を使う(アイコンフォントのCDNに依存しないため)
 - [ ] ナビゲーション: 未ログインは「Home / Sign in」、ログイン中は「Home / New Article / Sign out (<username>)」
