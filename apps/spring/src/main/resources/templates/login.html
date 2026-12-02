@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Sign in - Conduit', 'login', ~{::#content})}">
+<body>
+<div class="auth-page" id="content">
+  <div class="container page">
+    <div class="row">
+      <div class="col-md-6 offset-md-3 col-xs-12">
+        <h1 class="text-xs-center">Sign in</h1>
+        <ul class="error-messages" th:if="${param.error != null}">
+          <li>email or password is invalid</li>
+        </ul>
+        <form th:action="@{/login}" method="post">
+          <fieldset class="form-group">
+            <input class="form-control form-control-lg" type="text" name="email" placeholder="Email">
+          </fieldset>
+          <fieldset class="form-group">
+            <input class="form-control form-control-lg" type="password" name="password" placeholder="Password">
+          </fieldset>
+          <button class="btn btn-lg btn-primary pull-xs-right" type="submit">Sign in</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

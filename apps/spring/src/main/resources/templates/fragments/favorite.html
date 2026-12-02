@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- 一覧のボタン。押すと自分自身を差し替える -->
+<button th:fragment="list(article)" type="button" class="btn btn-sm pull-xs-right"
+        th:classappend="${article.favorited} ? 'btn-primary' : 'btn-outline-primary'"
+        th:with="url=@{/article/{slug}/favorite(slug=${article.slug},view='list')}"
+        th:hx-post="${article.favorited} ? null : ${url}"
+        th:hx-delete="${article.favorited} ? ${url} : null"
+        hx-swap="outerHTML">♥ [[${article.favoritesCount}]]</button>
+
+<th:block th:fragment="listUpdate">
+  <button th:replace="~{::list(${article})}"></button>
+</th:block>
+
+<!-- 詳細のボタン。本文の上下に2つあるので、応答は id を指定した out-of-band swap で両方を差し替える -->
+<button th:fragment="detail(article, position, noun, oob)" type="button" class="btn btn-sm"
+        th:id="|favorite-${position}|"
+        th:classappend="${article.favorited} ? 'btn-primary' : 'btn-outline-primary'"
+        th:with="url=@{/article/{slug}/favorite(slug=${article.slug},view='detail')}"
+        th:hx-post="${article.favorited} ? null : ${url}"
+        th:hx-delete="${article.favorited} ? ${url} : null"
+        th:hx-swap-oob="${oob} ? 'true' : null"
+        hx-swap="none">♥ [[${article.favorited ? 'Unfavorite' : 'Favorite'}]] [[${noun}]] <span class="counter">([[${article.favoritesCount}]])</span></button>
+
+<th:block th:fragment="detailUpdate">
+  <button th:replace="~{::detail(${article}, 'banner', 'Post', true)}"></button>
+  <button th:replace="~{::detail(${article}, 'footer', 'Article', true)}"></button>
+</th:block>
+</body>
+</html>
