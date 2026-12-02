@@ -1,6 +1,6 @@
 # ④ astro(アイランド)
 
-Astro の SSR モード(`output: 'server'`)+ Drizzle。ブラウザで動くのは、お気に入りボタンの React の島だけです。
+Astro の SSR モード(`output: 'server'`)+ Drizzle。ブラウザで動く JavaScript は、お気に入りボタンの React の島と、ナビの Sign out をフォーム送信する数行のスクリプトだけです。
 
 ## 前提ツールとバージョン
 
@@ -44,7 +44,7 @@ npm start                 # node ./dist/server/entry.mjs(localhost:4321)
 | 場所 | 内容 |
 |---|---|
 | `src/pages/` | 画面。すべてリクエストごとにサーバーで描画する |
-| `src/actions/index.ts` | Astro Actions。ログイン、ログアウト、投稿、削除はフォーム送信(JS不要)、お気に入りは島から呼ぶ |
+| `src/actions/index.ts` | Astro Actions。ログイン、ログアウト、投稿、削除はフォーム送信(ログアウト以外は JS 不要)、お気に入りは島から呼ぶ |
 | `src/components/FavoriteButton.tsx` | 唯一の React の島(`client:load`)。記事詳細の2つのボタンは nanostores で状態を共有する |
 | `src/lib/`、`src/db/` | Drizzle のクエリとスキーマ定義(`spec/schema.sql` の写し。マイグレーションは使わない) |
 
