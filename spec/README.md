@@ -72,6 +72,7 @@
 | 詳細のボタンの出し分け | 著者本人には「Edit Article」「Delete Article」だけ、それ以外(未ログインを含む)にはお気に入りボタンだけを出す |
 | タグ絞り込み中のタブ | `# react` の形(アイコンは使わない) |
 | 404 の画面 | `404 Not Found` と表示する |
+| ナビの Sign out | 見た目は他のナビと同じ `<a class="nav-link" href="#">Sign out (<username>)</a>`。素の `<button>` にしない。状態を変える操作なので GET のリンクでログアウトさせない(サーバーでログイン状態を持つ実装は、CSRF対策付きの POST を最小限の JavaScript で送る) |
 
 ## 関連ファイル
 
