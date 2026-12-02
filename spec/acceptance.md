@@ -6,7 +6,7 @@
 
 ## 共通(見た目と構成)
 
-- [ ] `spec/assets/conduit.css` を**無編集で**読み込んでいる。独自CSSを追加していない(インラインstyleも不可)
+- [ ] `spec/assets/conduit.css` を**無編集で**読み込んでいる。独自CSSを追加していない(インラインstyleも不可)。フレームワークが自動で差し込むもの(Astro の `astro-island` 用 `<style>`、Next.js の `next-route-announcer`)は対象外
 - [ ] `<head>` に次のフォントを読み込んでいる(他のフォントやCSSフレームワークは追加しない)
   `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@400;700&family=Source+Sans+Pro:wght@300;400;600;700&display=swap">`
 - [ ] `<head>` に `<meta name="viewport" content="width=device-width, initial-scale=1">` を入れている
