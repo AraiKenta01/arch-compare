@@ -67,6 +67,7 @@
 | エラー文言 | `title can't be blank`(`description`、`body` も同じ形)、`title is too long (maximum is 100 characters)`、`description is too long (maximum is 255 characters)`、`tag is too long (maximum is 50 characters)` |
 | slug | タイトルを小文字化し、Unicodeの文字と数字以外を `-` にする(日本語は残す)。空になったら `article`。重複は `-2`、`-3`。編集でタイトルが変わったら本家どおり slug も作り直す |
 | ①のREST APIの範囲 | `POST /api/users/login`、`GET /api/user`、`GET /api/articles`(`tag`、`limit`、`offset` のみ)、記事1件の GET と POST / PUT / DELETE、favorite の POST / DELETE、`GET /api/tags`。`author` / `favorited` 絞り込み、登録、プロフィール、コメント、feed は作らない。形式とステータスは現行の本家仕様(一覧は `body` なし、検証エラー422、401 / 403 / 404) |
+| タグの並び | 記事のタグは名前順。人気タグは記事数の多い順(同数なら名前順)で最大10件 |
 
 ## 関連ファイル
 
