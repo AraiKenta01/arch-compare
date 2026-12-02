@@ -1,0 +1,13 @@
+@if (Article.AuthorImage is not null)
+{
+    <a><img src="@Article.AuthorImage" /></a>
+}
+<div class="info">
+    <a class="author">@Article.AuthorName</a>
+    <span class="date">@DisplayDate.Format(Article.CreatedAt)</span>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public required ArticleView Article { get; set; }
+}

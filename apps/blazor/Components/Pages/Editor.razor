@@ -1,0 +1,96 @@
+@page "/editor"
+@page "/editor/{Slug}"
+@attribute [Authorize]
+@inject ArticleService Articles
+@inject NavigationManager Navigation
+
+<PageTitle>Editor — Conduit</PageTitle>
+
+@if (_ready)
+{
+    <div class="editor-page">
+        <div class="container page">
+            <div class="row">
+                <div class="col-md-10 offset-md-1 col-xs-12">
+                    <EditForm EditContext="_editContext" FormName="editor" OnValidSubmit="PublishAsync">
+                        @* エラーはフォームの上にまとめて出すので、サーバー側の検証だけにする *@
+                        <DataAnnotationsValidator DisableClientValidation="true" />
+                        <ErrorMessages Messages="_editContext.GetValidationMessages()" />
+                        <fieldset>
+                            <fieldset class="form-group">
+                                <InputText @bind-Value="Input.Title" class="form-control form-control-lg" placeholder="Article Title" />
+                            </fieldset>
+                            <fieldset class="form-group">
+                                <InputText @bind-Value="Input.Description" class="form-control" placeholder="What's this article about?" />
+                            </fieldset>
+                            <fieldset class="form-group">
+                                <InputTextArea @bind-Value="Input.Body" class="form-control" rows="8" placeholder="Write your article (in markdown)" />
+                            </fieldset>
+                            <fieldset class="form-group">
+                                <InputText @bind-Value="Input.Tags" class="form-control" placeholder="Enter tags" />
+                            </fieldset>
+                            <button type="submit" class="btn btn-lg pull-xs-right btn-primary">Publish Article</button>
+                        </fieldset>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public string? Slug { get; set; }
+
+    [SupplyParameterFromForm]
+    private EditorInput Input { get; set; } = null!;
+
+    [CascadingParameter]
+    private Task<AuthenticationState> AuthenticationState { get; set; } = null!;
+
+    private EditContext _editContext = null!;
+    private long _userId;
+    private long? _articleId;
+    private bool _ready;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _userId = (await AuthenticationState).User.GetUserId()!.Value;
+
+        if (Slug is not null)
+        {
+            var article = await Articles.FindAsync(Slug, _userId);
+            if (article is null)
+            {
+                Navigation.NotFound();
+                return;
+            }
+            if (article.AuthorId != _userId)
+            {
+                Navigation.NavigateTo("/");
+                return;
+            }
+            _articleId = article.Id;
+            Input ??= new EditorInput
+            {
+                Title = article.Title,
+                Description = article.Description,
+                Body = article.Body,
+                Tags = string.Join(", ", article.Tags),
+            };
+        }
+
+        Input ??= new();
+        _editContext = new EditContext(Input);
+        _ready = true;
+    }
+
+    private async Task PublishAsync()
+    {
+        var draft = Input.ToDraft();
+        var slug = _articleId is { } id
+            ? await Articles.UpdateAsync(id, draft, _userId)
+            : await Articles.CreateAsync(draft, _userId);
+        Navigation.NavigateTo(slug is null ? "/" : $"/article/{Uri.EscapeDataString(slug)}");
+    }
+}

@@ -1,0 +1,53 @@
+@page "/article/{Slug}"
+@inject ArticleService Articles
+@inject MarkdownRenderer Markdown
+@inject NavigationManager Navigation
+
+@if (_article is not null)
+{
+    <PageTitle>@_article.Title — Conduit</PageTitle>
+
+    <div class="article-page">
+        <div class="banner">
+            <div class="container">
+                <h1>@_article.Title</h1>
+                <ArticleMeta Article="_article" FormName="delete-article-banner" Subject="Post" />
+            </div>
+        </div>
+
+        <div class="container page">
+            <div class="row article-content">
+                <div class="col-md-12">
+                    @Markdown.Render(_article.Body)
+                    <TagList Tags="_article.Tags" />
+                </div>
+            </div>
+
+            <hr />
+
+            <div class="article-actions">
+                <ArticleMeta Article="_article" FormName="delete-article-actions" Subject="Article" />
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public required string Slug { get; set; }
+
+    [CascadingParameter]
+    private Task<AuthenticationState> AuthenticationState { get; set; } = null!;
+
+    private ArticleView? _article;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var userId = (await AuthenticationState).User.GetUserId();
+        _article = await Articles.FindAsync(Slug, userId);
+        if (_article is null)
+        {
+            Navigation.NotFound();
+        }
+    }
+}
