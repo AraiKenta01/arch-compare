@@ -25,9 +25,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.json.JsonMapper;
 
 @RestController
 @RequestMapping("/api")
@@ -51,12 +49,10 @@ class ArticleApiController {
 
 	private final ArticleService articles;
 	private final Validator validator;
-	private final JsonMapper json;
 
-	ArticleApiController(ArticleService articles, Validator validator, JsonMapper json) {
+	ArticleApiController(ArticleService articles, Validator validator) {
 		this.articles = articles;
 		this.validator = validator;
-		this.json = json;
 	}
 
 	@GetMapping("/articles")
@@ -119,11 +115,10 @@ class ArticleApiController {
 	}
 
 	private List<String> toTagList(JsonNode node) {
-		if (!node.isArray()) {
+		if (!node.isArray() || !node.valueStream().allMatch(JsonNode::isString)) {
 			throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, Map.of("tagList", List.of("is invalid")));
 		}
-		return json.convertValue(node, new TypeReference<List<String>>() {
-		});
+		return node.valueStream().map(JsonNode::stringValue).toList();
 	}
 
 	private ArticleDraft validated(ArticleDraft draft) {

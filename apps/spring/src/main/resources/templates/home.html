@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Conduit', 'home', ~{::#content})}">
+<body>
+<div class="home-page" id="content">
+  <div class="banner">
+    <div class="container">
+      <h1 class="logo-font">conduit</h1>
+      <p>A place to share your knowledge.</p>
+    </div>
+  </div>
+
+  <div class="container page">
+    <div class="row">
+      <div class="col-md-9">
+        <div class="feed-toggle">
+          <ul class="nav nav-pills outline-active">
+            <li class="nav-item">
+              <a class="nav-link" th:classappend="${tag == null} ? 'active'" th:href="@{/}">Global Feed</a>
+            </li>
+            <li class="nav-item" th:if="${tag != null}">
+              <a class="nav-link active" th:href="@{/(tag=${tag})}" th:text="|# ${tag}|"></a>
+            </li>
+          </ul>
+        </div>
+
+        <div class="article-preview" th:if="${articles.isEmpty()}">No articles are here... yet.</div>
+
+        <div class="article-preview" th:each="article : ${articles}">
+          <div class="article-meta">
+            <div class="info">
+              <a class="author" th:text="${article.author.username}"></a>
+              <span class="date" th:text="${@dates.format(article.createdAt)}"></span>
+            </div>
+            <button th:replace="~{fragments/favorite :: list(${article})}"></button>
+          </div>
+          <a th:href="@{/article/{slug}(slug=${article.slug})}" class="preview-link">
+            <h1 th:text="${article.title}"></h1>
+            <p th:text="${article.description}"></p>
+            <span>Read more...</span>
+            <ul class="tag-list">
+              <li class="tag-default tag-pill tag-outline" th:each="name : ${article.tagList}" th:text="${name}"></li>
+            </ul>
+          </a>
+        </div>
+
+        <ul class="pagination" th:if="${pageCount > 1}">
+          <li class="page-item" th:each="n : ${#numbers.sequence(1, pageCount)}"
+              th:classappend="${n == currentPage} ? 'active'">
+            <a class="page-link" th:href="${tag == null} ? @{/(page=${n})} : @{/(tag=${tag},page=${n})}" th:text="${n}"></a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="col-md-3">
+        <div class="sidebar">
+          <p>Popular Tags</p>
+          <div class="tag-list">
+            <a class="tag-pill tag-default" th:each="name : ${popularTags}" th:href="@{/(tag=${name})}" th:text="${name}"></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

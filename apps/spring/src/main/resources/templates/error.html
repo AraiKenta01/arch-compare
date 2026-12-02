@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Error - Conduit', '', ~{::#content})}">
+<body>
+<div class="container page" id="content">
+  <h1 th:text="|${status} ${error}|">Error</h1>
+</div>
+</body>
+</html>

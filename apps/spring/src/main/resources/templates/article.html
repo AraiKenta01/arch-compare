@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(|${article.title} - Conduit|, '', ~{::#content})}">
+<body>
+<div class="article-page" id="content">
+  <div class="banner">
+    <div class="container">
+      <h1 th:text="${article.title}"></h1>
+      <div th:replace="~{::meta('banner', 'Post')}"></div>
+    </div>
+  </div>
+
+  <div class="container page">
+    <div class="row article-content">
+      <div class="col-md-12">
+        <div th:utext="${bodyHtml}" th:remove="tag"></div>
+        <ul class="tag-list">
+          <li class="tag-default tag-pill tag-outline" th:each="name : ${article.tagList}" th:text="${name}"></li>
+        </ul>
+      </div>
+    </div>
+    <hr>
+    <div class="article-actions">
+      <div th:replace="~{::meta('footer', 'Article')}"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 本文の上下に出る著者と操作ボタン。著者本人には編集・削除、それ以外にはお気に入りを出す -->
+<div class="article-meta" th:fragment="meta(position, noun)">
+  <div class="info">
+    <a class="author" th:text="${article.author.username}"></a>
+    <span class="date" th:text="${@dates.format(article.createdAt)}"></span>
+  </div>
+  <!-- th:replace は th:unless より先に処理されるので、条件は外側の th:block に書く -->
+  <th:block th:unless="${own}">
+    <button th:replace="~{fragments/favorite :: detail(${article}, ${position}, ${noun}, false)}"></button>
+  </th:block>
+  <th:block th:if="${own}">
+    <a class="btn btn-sm btn-outline-secondary" th:href="@{/editor/{slug}(slug=${article.slug})}">Edit Article</a>
+    <button type="button" class="btn btn-sm btn-outline-danger"
+            th:hx-delete="@{/article/{slug}(slug=${article.slug})}">Delete Article</button>
+  </th:block>
+</div>
+</body>
+</html>
