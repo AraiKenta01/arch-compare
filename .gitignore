@@ -1,0 +1,15 @@
+.env
+.env.*
+node_modules/
+dist/
+.next/
+.astro/
+build/
+target/
+bin/
+obj/
+.gradle/
+*.log
+.DS_Store
+.idea/
+.vscode/

@@ -1,0 +1,18 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: conduit
+      POSTGRES_PASSWORD: conduit
+      POSTGRES_DB: conduit
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./spec/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./spec/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+      - db-data:/var/lib/postgresql/data
+
+  # 各アプリは実装時に追加する(spring / vite-react / next / astro / blazor)
+
+volumes:
+  db-data:
