@@ -1,0 +1,43 @@
+plugins {
+	id 'java'
+	id 'org.springframework.boot' version '4.2.0'
+	id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'com.example'
+version = '0.0.1-SNAPSHOT'
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(25)
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+dependencyLocking {
+	lockAllConfigurations()
+}
+
+dependencies {
+	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+	implementation 'org.springframework.boot:spring-boot-starter-security'
+	implementation 'org.springframework.boot:spring-boot-starter-security-oauth2-resource-server'
+	implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
+	implementation 'org.springframework.boot:spring-boot-starter-validation'
+	implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+	implementation 'org.thymeleaf.extras:thymeleaf-extras-springsecurity6'
+	implementation 'org.commonmark:commonmark:0.33.0'
+	runtimeOnly 'org.postgresql:postgresql'
+	runtimeOnly 'org.webjars:webjars-locator-lite'
+	runtimeOnly 'org.webjars.npm:htmx.org:2.0.11'
+}
+
+// 共通CSSはコピーを持たず、ビルド時に spec/ のものをそのまま取り込む
+tasks.named('processResources') {
+	from('../../spec/assets/conduit.css') {
+		into 'static'
+	}
+}
