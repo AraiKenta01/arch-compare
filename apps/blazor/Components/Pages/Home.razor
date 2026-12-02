@@ -1,0 +1,105 @@
+@page "/"
+@inject ArticleService Articles
+
+<PageTitle>Home — Conduit</PageTitle>
+
+<div class="home-page">
+    <div class="banner">
+        <div class="container">
+            <h1 class="logo-font">conduit</h1>
+            <p>A place to share your knowledge.</p>
+        </div>
+    </div>
+
+    <div class="container page">
+        <div class="row">
+            <div class="col-md-9">
+                <div class="feed-toggle">
+                    <ul class="nav nav-pills outline-active">
+                        <li class="nav-item">
+                            <a class="nav-link @(string.IsNullOrEmpty(Tag) ? "active" : null)" href="/">Global Feed</a>
+                        </li>
+                        @if (!string.IsNullOrEmpty(Tag))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link active" href="@PageUrl(1)"># @Tag</a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+
+                @if (_page is null)
+                {
+                    <div class="article-preview">Loading articles...</div>
+                }
+                else if (_page.Articles.Count == 0)
+                {
+                    <div class="article-preview">No articles are here... yet.</div>
+                }
+                else
+                {
+                    @foreach (var article in _page.Articles)
+                    {
+                        <ArticlePreview @key="article.Id" Article="article" />
+                    }
+                }
+
+                @if (TotalPages > 1)
+                {
+                    <ul class="pagination">
+                        @for (var i = 1; i <= TotalPages; i++)
+                        {
+                            <li class="page-item @(i == _currentPage ? "active" : null)">
+                                <a class="page-link" href="@PageUrl(i)">@i</a>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+
+            <div class="col-md-3">
+                <div class="sidebar">
+                    <p>Popular Tags</p>
+                    <div class="tag-list">
+                        @foreach (var tag in _tags)
+                        {
+                            <a href="@($"/?tag={Uri.EscapeDataString(tag)}")" class="tag-pill tag-default">@tag</a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [SupplyParameterFromQuery(Name = "tag")]
+    private string? Tag { get; set; }
+
+    // 数値でない値が来てもエラーにしないよう、文字列で受けて自分で解釈する
+    [SupplyParameterFromQuery(Name = "page")]
+    private string? PageQuery { get; set; }
+
+    [CascadingParameter]
+    private Task<AuthenticationState> AuthenticationState { get; set; } = null!;
+
+    private ArticlePage? _page;
+    private List<string> _tags = [];
+    private int _currentPage = 1;
+
+    private int TotalPages => _page is null ? 0 : (int)Math.Ceiling(_page.TotalCount / (double)ArticleService.PageSize);
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _currentPage = int.TryParse(PageQuery, out var page) ? Math.Clamp(page, 1, 1_000_000) : 1;
+        var userId = (await AuthenticationState).User.GetUserId();
+        _page = await Articles.ListAsync(Tag, _currentPage, userId);
+        _tags = await Articles.PopularTagsAsync();
+    }
+
+    private string PageUrl(int page)
+    {
+        var query = string.IsNullOrEmpty(Tag) ? "" : $"tag={Uri.EscapeDataString(Tag)}&";
+        return $"/?{query}page={page}";
+    }
+}

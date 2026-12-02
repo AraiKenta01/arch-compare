@@ -1,0 +1,53 @@
+@inject ArticleService Articles
+@inject NavigationManager Navigation
+
+<div class="article-meta">
+    <AuthorInfo Article="Article" />
+    @if (IsAuthor)
+    {
+        <a class="btn btn-sm btn-outline-secondary" href="@($"/editor/{Uri.EscapeDataString(Article.Slug)}")">Edit Article</a>
+        @* フォームはブロック要素なので、ボタンは form 属性で結び付けて外に置く *@
+        <button type="submit" form="@FormName" class="btn btn-sm btn-outline-danger">Delete Article</button>
+        <form id="@FormName" method="post" @formname="@FormName" @onsubmit="DeleteAsync"></form>
+    }
+    else
+    {
+        <FavoriteButton @rendermode="InteractiveServer"
+                        ArticleId="Article.Id"
+                        FavoritesCount="Article.FavoritesCount"
+                        Favorited="Article.Favorited"
+                        Subject="@Subject" />
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public required ArticleView Article { get; set; }
+
+    /// <summary>同じページに2つ置くので、フォーム名を呼び出し側で分ける。</summary>
+    [Parameter, EditorRequired]
+    public required string FormName { get; set; }
+
+    /// <summary>お気に入りボタンの呼び方("Post" か "Article")。</summary>
+    [Parameter, EditorRequired]
+    public required string Subject { get; set; }
+
+    [CascadingParameter]
+    private Task<AuthenticationState> AuthenticationState { get; set; } = null!;
+
+    private long? _userId;
+
+    private bool IsAuthor => _userId == Article.AuthorId;
+
+    protected override async Task OnInitializedAsync() =>
+        _userId = (await AuthenticationState).User.GetUserId();
+
+    private async Task DeleteAsync()
+    {
+        if (_userId is { } userId)
+        {
+            await Articles.DeleteAsync(Article.Id, userId);
+        }
+        Navigation.NavigateTo("/");
+    }
+}

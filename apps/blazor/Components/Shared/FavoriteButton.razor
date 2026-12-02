@@ -1,0 +1,89 @@
+@implements IDisposable
+@inject ArticleService Articles
+@inject FavoriteNotifier Notifier
+@inject NavigationManager Navigation
+
+@if (Compact)
+{
+    <button type="button" class="@CssClass("pull-xs-right")" disabled="@Disabled" @onclick="ToggleAsync">
+        ♥ @_count
+    </button>
+}
+else
+{
+    <button type="button" class="@CssClass(null)" disabled="@Disabled" @onclick="ToggleAsync">
+        ♥ @(_favorited ? "Unfavorite" : "Favorite") @Subject <span class="counter">(@_count)</span>
+    </button>
+}
+
+@code {
+    // 静的SSRのページから対話型の島へ渡る引数。シリアライズできる単純な型だけにする
+    [Parameter] public long ArticleId { get; set; }
+    [Parameter] public int FavoritesCount { get; set; }
+    [Parameter] public bool Favorited { get; set; }
+    [Parameter] public bool Compact { get; set; }
+    /// <summary>詳細ページのボタンの呼び方。上は "Post"、下は "Article"。</summary>
+    [Parameter] public string Subject { get; set; } = "Article";
+
+    [CascadingParameter]
+    private Task<AuthenticationState> AuthenticationState { get; set; } = null!;
+
+    private int _count;
+    private bool _favorited;
+    private bool _busy;
+
+    // 回線がつながる前(事前レンダリング中)は押しても反応しないので無効にしておく
+    private bool Disabled => !RendererInfo.IsInteractive || _busy;
+
+    private string CssClass(string? extra) =>
+        $"btn btn-sm {(_favorited ? "btn-primary" : "btn-outline-primary")} {extra}".TrimEnd();
+
+    protected override void OnInitialized() => Notifier.Changed += OnFavoriteChanged;
+
+    protected override void OnParametersSet()
+    {
+        _count = FavoritesCount;
+        _favorited = Favorited;
+    }
+
+    private async Task ToggleAsync()
+    {
+        var userId = (await AuthenticationState).User.GetUserId();
+        if (userId is null)
+        {
+            Navigation.NavigateTo("/login");
+            return;
+        }
+
+        _busy = true;
+        try
+        {
+            var favorited = !_favorited;
+            var count = await Articles.SetFavoriteAsync(ArticleId, userId.Value, favorited);
+            if (count is null)
+            {
+                // 記事が削除されていた
+                Navigation.NavigateTo("/");
+                return;
+            }
+            Notifier.Notify(ArticleId, favorited, count.Value);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private void OnFavoriteChanged(long articleId, bool favorited, int count)
+    {
+        if (articleId != ArticleId)
+        {
+            return;
+        }
+        _favorited = favorited;
+        _count = count;
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose() => Notifier.Changed -= OnFavoriteChanged;
+}

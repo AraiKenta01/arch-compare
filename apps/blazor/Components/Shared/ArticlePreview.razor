@@ -1,0 +1,21 @@
+<div class="article-preview">
+    <div class="article-meta">
+        <AuthorInfo Article="Article" />
+        <FavoriteButton @rendermode="InteractiveServer"
+                        ArticleId="Article.Id"
+                        FavoritesCount="Article.FavoritesCount"
+                        Favorited="Article.Favorited"
+                        Compact="true" />
+    </div>
+    <a href="@($"/article/{Uri.EscapeDataString(Article.Slug)}")" class="preview-link">
+        <h1>@Article.Title</h1>
+        <p>@Article.Description</p>
+        <span>Read more...</span>
+        <TagList Tags="Article.Tags" />
+    </a>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public required ArticleView Article { get; set; }
+}

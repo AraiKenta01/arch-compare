@@ -1,0 +1,66 @@
+@page "/login"
+@using Microsoft.AspNetCore.Authentication
+@using Microsoft.AspNetCore.Authentication.Cookies
+@using Microsoft.EntityFrameworkCore
+@inject IDbContextFactory<ConduitDbContext> DbFactory
+@inject NavigationManager Navigation
+
+<PageTitle>Sign in — Conduit</PageTitle>
+
+<div class="auth-page">
+    <div class="container page">
+        <div class="row">
+            <div class="col-md-6 offset-md-3 col-xs-12">
+                <h1 class="text-xs-center">Sign in</h1>
+
+                <ErrorMessages Messages="_errors" />
+
+                <EditForm Model="Input" FormName="login" OnSubmit="SignInAsync">
+                    <fieldset class="form-group">
+                        <InputText @bind-Value="Input.Email" class="form-control form-control-lg" placeholder="Email" />
+                    </fieldset>
+                    <fieldset class="form-group">
+                        <InputText @bind-Value="Input.Password" type="password" class="form-control form-control-lg" placeholder="Password" />
+                    </fieldset>
+                    <button type="submit" class="btn btn-lg btn-primary pull-xs-right">Sign in</button>
+                </EditForm>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [SupplyParameterFromForm]
+    private LoginInput Input { get; set; } = null!;
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = null!;
+
+    private string[] _errors = [];
+
+    protected override void OnInitialized() => Input ??= new();
+
+    private async Task SignInAsync()
+    {
+        await using var db = await DbFactory.CreateDbContextAsync();
+        // 仕様どおりパスワードは検証しない。メールアドレスが存在すればログイン成功
+        var user = await db.Users.SingleOrDefaultAsync(u => u.Email == (Input.Email ?? ""));
+        if (user is null)
+        {
+            _errors = ["email or password is invalid"];
+            return;
+        }
+
+        var identity = new ClaimsIdentity(
+            [new(ClaimTypes.NameIdentifier, user.Id.ToString()), new(ClaimTypes.Name, user.Username)],
+            CookieAuthenticationDefaults.AuthenticationScheme);
+        await HttpContext.SignInAsync(new ClaimsPrincipal(identity));
+        Navigation.NavigateTo("/");
+    }
+
+    private sealed class LoginInput
+    {
+        public string? Email { get; set; }
+        public string? Password { get; set; }
+    }
+}

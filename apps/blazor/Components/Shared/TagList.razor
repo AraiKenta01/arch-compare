@@ -1,0 +1,11 @@
+<ul class="tag-list">
+    @foreach (var tag in Tags)
+    {
+        <li class="tag-default tag-pill tag-outline">@tag</li>
+    }
+</ul>
+
+@code {
+    [Parameter, EditorRequired]
+    public required List<string> Tags { get; set; }
+}

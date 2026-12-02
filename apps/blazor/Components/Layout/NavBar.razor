@@ -1,0 +1,27 @@
+<nav class="navbar navbar-light">
+    <div class="container">
+        <a class="navbar-brand" href="/">conduit</a>
+        <ul class="nav navbar-nav pull-xs-right">
+            <li class="nav-item">
+                <NavLink class="nav-link" href="/" Match="NavLinkMatch.All">Home</NavLink>
+            </li>
+            <AuthorizeView>
+                <Authorized>
+                    <li class="nav-item">
+                        <NavLink class="nav-link" href="/editor" Match="NavLinkMatch.All">New Article</NavLink>
+                    </li>
+                    <li class="nav-item">
+                        <form method="post" action="/logout">
+                            <button type="submit" name="action" value="logout" class="nav-link btn btn-sm btn-outline-secondary">Sign out (@context.User.Identity?.Name)</button>
+                        </form>
+                    </li>
+                </Authorized>
+                <NotAuthorized>
+                    <li class="nav-item">
+                        <NavLink class="nav-link" href="/login">Sign in</NavLink>
+                    </li>
+                </NotAuthorized>
+            </AuthorizeView>
+        </ul>
+    </div>
+</nav>
