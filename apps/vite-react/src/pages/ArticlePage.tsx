@@ -5,7 +5,7 @@ import { ApiError, api, type Article } from '../api.ts'
 import { useToken } from '../auth.ts'
 import { ArticleMeta } from '../components/ArticleMeta.tsx'
 import { ErrorMessages } from '../components/ErrorMessages.tsx'
-import { FavoriteArticleButton } from '../components/FavoriteButton.tsx'
+import { FavoriteLabelButton } from '../components/FavoriteButton.tsx'
 import { TagList } from '../components/TagList.tsx'
 import { toMessages } from '../errorMessages.ts'
 import { articleQuery, useCurrentUser } from '../queries.ts'
@@ -27,10 +27,13 @@ export function ArticlePage() {
 }
 
 function ArticleView({ article }: { article: Article }) {
+  const token = useToken()
   const user = useCurrentUser()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const isAuthor = user?.username === article.author.username
+  // ログイン中でユーザーが未取得の間は、著者かどうか決まらないのでボタンを出さない。
+  const isViewerKnown = !token || user !== undefined
 
   const remove = useMutation({
     mutationFn: () => api.deleteArticle(article.slug),
@@ -43,12 +46,10 @@ function ArticleView({ article }: { article: Article }) {
     },
   })
 
-  const meta = (
+  const meta = (target: 'Post' | 'Article') => (
     <ArticleMeta article={article}>
-      <FavoriteArticleButton article={article} />
-      {isAuthor && (
+      {isAuthor ? (
         <>
-          {' '}
           <Link className="btn btn-sm btn-outline-secondary" to={`/editor/${encodeURIComponent(article.slug)}`}>
             Edit Article
           </Link>{' '}
@@ -61,6 +62,8 @@ function ArticleView({ article }: { article: Article }) {
             Delete Article
           </button>
         </>
+      ) : (
+        isViewerKnown && <FavoriteLabelButton article={article} target={target} />
       )}
     </ArticleMeta>
   )
@@ -70,7 +73,7 @@ function ArticleView({ article }: { article: Article }) {
       <div className="banner">
         <div className="container">
           <h1>{article.title}</h1>
-          {meta}
+          {meta('Post')}
         </div>
       </div>
 
@@ -86,7 +89,7 @@ function ArticleView({ article }: { article: Article }) {
 
         <hr />
 
-        <div className="article-actions">{meta}</div>
+        <div className="article-actions">{meta('Article')}</div>
       </div>
     </div>
   )

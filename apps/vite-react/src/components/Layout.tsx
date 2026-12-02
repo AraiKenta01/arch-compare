@@ -34,16 +34,16 @@ export function Layout() {
                   </NavLink>
                 </li>
                 <li className="nav-item">
-                  <Link
+                  <a
                     className="nav-link"
-                    to="/"
+                    href="#"
                     onClick={(event) => {
                       event.preventDefault()
                       void signOut()
                     }}
                   >
                     Sign out ({user.username})
-                  </Link>
+                  </a>
                 </li>
               </>
             ) : (

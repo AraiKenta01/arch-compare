@@ -19,12 +19,18 @@ export function FavoriteCountButton({ article }: { article: ArticleSummary }) {
   )
 }
 
-/** 記事詳細用の、ラベル付きのボタン。 */
-export function FavoriteArticleButton({ article }: { article: ArticleSummary }) {
+/** 記事詳細用の、ラベル付きのボタン。公式テンプレートは上下でラベルが違う。 */
+export function FavoriteLabelButton({
+  article,
+  target,
+}: {
+  article: ArticleSummary
+  target: 'Post' | 'Article'
+}) {
   const { toggle, isPending } = useFavorite(article)
   return (
     <button type="button" className={buttonClass(article.favorited)} onClick={toggle} disabled={isPending}>
-      ♥ {article.favorited ? 'Unfavorite' : 'Favorite'} Article{' '}
+      ♥ {article.favorited ? 'Unfavorite' : 'Favorite'} {target}{' '}
       <span className="counter">({article.favoritesCount})</span>
     </button>
   )
