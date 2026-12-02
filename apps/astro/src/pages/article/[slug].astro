@@ -1,0 +1,61 @@
+---
+import { actions } from 'astro:actions';
+import ArticleMeta from '../../components/ArticleMeta.astro';
+import TagList from '../../components/TagList.astro';
+import Layout from '../../layouts/Layout.astro';
+import { findArticle } from '../../lib/articles';
+import { getCurrentUser } from '../../lib/auth';
+import { renderMarkdown } from '../../lib/markdown';
+
+const deletion = Astro.getActionResult(actions.deleteArticle);
+if (deletion) {
+  if (!deletion.error) return Astro.redirect('/');
+  if (deletion.error.code === 'UNAUTHORIZED') return Astro.redirect('/login');
+  return new Response(deletion.error.code, { status: deletion.error.status });
+}
+
+const user = await getCurrentUser(Astro.session);
+const article = await findArticle(Astro.params.slug!, user?.id);
+if (!article) return new Response(null, { status: 404 });
+
+const isAuthor = user?.id === article.authorId;
+const deleteFormId = 'delete-article';
+---
+
+<Layout title={article.title} user={user}>
+  <div class="article-page">
+    <div class="banner">
+      <div class="container">
+        <h1>{article.title}</h1>
+        <div class="article-meta">
+          <ArticleMeta article={article} label="Post" deleteFormId={isAuthor ? deleteFormId : undefined} />
+        </div>
+      </div>
+    </div>
+
+    <div class="container page">
+      <div class="row article-content">
+        <div class="col-md-12">
+          <Fragment set:html={renderMarkdown(article.body)} />
+          <TagList tags={article.tags} />
+        </div>
+      </div>
+
+      <hr />
+
+      <div class="article-actions">
+        <div class="article-meta">
+          <ArticleMeta article={article} label="Article" deleteFormId={isAuthor ? deleteFormId : undefined} />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {
+    isAuthor && (
+      <form id={deleteFormId} method="POST" action={actions.deleteArticle}>
+        <input type="hidden" name="slug" value={article.slug} />
+      </form>
+    )
+  }
+</Layout>

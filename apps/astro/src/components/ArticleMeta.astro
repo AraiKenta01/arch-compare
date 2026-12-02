@@ -1,0 +1,29 @@
+---
+// 記事詳細で、本文の上(banner)と下(article-actions)に出す .article-meta の中身。
+import type { Article } from '../lib/articles';
+import { editorPath } from '../lib/format';
+import AuthorInfo from './AuthorInfo.astro';
+import FavoriteButton from './FavoriteButton';
+
+interface Props {
+  article: Article;
+  /** お気に入りボタンの文言。公式テンプレートは上が "Post"、下が "Article" */
+  label: 'Post' | 'Article';
+  /** 著者本人のときだけ渡す。削除フォームの id */
+  deleteFormId?: string;
+}
+
+const { article, label, deleteFormId } = Astro.props;
+---
+
+<AuthorInfo article={article} />
+<FavoriteButton client:load slug={article.slug} favorited={article.favorited} count={article.favoritesCount} label={label} />
+{
+  deleteFormId && (
+    <>
+      {' '}
+      <a class="btn btn-sm btn-outline-secondary" href={editorPath(article.slug)}>Edit Article</a>{' '}
+      <button class="btn btn-sm btn-outline-danger" type="submit" form={deleteFormId}>Delete Article</button>
+    </>
+  )
+}

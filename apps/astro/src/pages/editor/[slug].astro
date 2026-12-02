@@ -1,0 +1,31 @@
+---
+import { actions } from 'astro:actions';
+import Editor from '../../components/Editor.astro';
+import Layout from '../../layouts/Layout.astro';
+import { findArticle } from '../../lib/articles';
+import { getCurrentUser } from '../../lib/auth';
+import { articlePath } from '../../lib/format';
+
+const user = await getCurrentUser(Astro.session);
+if (!user) return Astro.redirect('/login');
+
+const result = Astro.getActionResult(actions.saveArticle);
+if (result?.data?.ok) return Astro.redirect(articlePath(result.data.slug));
+
+const article = await findArticle(Astro.params.slug!);
+if (!article) return new Response(null, { status: 404 });
+if (article.authorId !== user.id) return new Response('Forbidden', { status: 403 });
+if (result?.error) return new Response(result.error.code, { status: result.error.status });
+const failure = result?.data?.ok === false ? result.data : undefined;
+
+const fields = failure?.fields ?? {
+  title: article.title,
+  description: article.description,
+  body: article.body,
+  tags: article.tags.join(', '),
+};
+---
+
+<Layout title="Edit Article" user={user}>
+  <Editor slug={article.slug} fields={fields} errors={failure?.errors ?? []} />
+</Layout>

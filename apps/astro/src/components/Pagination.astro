@@ -1,0 +1,25 @@
+---
+interface Props {
+  page: number;
+  totalPages: number;
+  tag?: string;
+}
+
+const { page, totalPages, tag } = Astro.props;
+
+const href = (n: number) => `/?${new URLSearchParams({ ...(tag && { tag }), page: String(n) })}`;
+---
+
+{
+  totalPages > 1 && (
+    <ul class="pagination">
+      {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
+        <li class:list={['page-item', { active: n === page }]}>
+          <a class="page-link" href={href(n)}>
+            {n}
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
+}
