@@ -4,13 +4,18 @@
 
 ## 必ず従うこと
 
-- 仕様は `spec/README.md` がすべて。機能を足さない。迷ったら本家RealWorldの仕様に合わせる。
+- 仕様は `spec/` がすべて(`README.md` 仕様、`acceptance.md` 受け入れ条件、`ports.md` ポート、`worker-brief.md` 作業役への指示)。機能を足さない。迷ったら本家RealWorldの仕様に合わせる。
 - DBスキーマは `spec/schema.sql` で固定。実装側でスキーマを変えたり、ORMのマイグレーションで作り直したりしない。
 - 作業は指定された `apps/<name>/` の中だけで行う。他の実装のコードを参照・流用しない(②`vite-react` が①`spring` のREST APIを呼ぶことだけは例外)。
 - 各フレームワークの**現在の推奨の書き方**で書く。古いAPIや非推奨の書き方(例: Next.jsのPages Router)を使わない。バージョンが不確かなら公式ドキュメントを確認する。
 - バージョンは実装開始時点の最新安定版に固定し、lockfileをコミットする。
-- 見た目は Conduit の公式テンプレートとCSSを使う。独自のスタイリングに時間を使わない。
+- 見た目は `spec/assets/conduit.css`(無編集)と Conduit の公式テンプレートで揃える。CSSを足さない。
 - 秘密情報をコミットしない。接続情報はローカル用の固定値(`spec/README.md` 参照)だけ。
+
+## 役割(Orca)
+
+- **管理役**: main のチェックアウトで動く。コードは書かない。`spec/worker-brief.md` で作業役に指示し、`spec/acceptance.md` で判定し、満たしたら main にマージする。
+- **作業役**: 自分の worktree の `apps/<name>/` だけを触る。`spec/` や他の実装は変更しない。
 
 ## 各実装の構成
 

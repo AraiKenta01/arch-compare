@@ -3,7 +3,8 @@
 全実装(`apps/*`)はこの仕様に従う。迷ったら本家の仕様を参照する。
 
 - 本家仕様: https://docs.realworld.show/
-- 画面とCSS: https://docs.realworld.show/specifications/frontend/styles/ (Conduit のテンプレートとCSSをそのまま使う)
+- 画面のテンプレート: https://docs.realworld.show/specifications/frontend/templates/
+- CSS: `spec/assets/conduit.css`(公式リポジトリから取得して固定したもの。旧配布先の demo.productionready.io は消滅済み)
 - API仕様: https://docs.realworld.show/specifications/backend/endpoints/
 
 ## 実験の目的
@@ -54,6 +55,21 @@
 - DB: PostgreSQL。スキーマは `spec/schema.sql`、シードデータは `spec/seed.sql`。
 - 全実装が同じDBを使う(②はAPI経由)。スキーマを実装ごとに変えない。ORMのマイグレーション機能は使わず、既存のスキーマに合わせてモデルを定義する。
 - 起動: リポジトリ直下で `docker compose up -d db`。接続先は `postgres://conduit:conduit@localhost:5432/conduit`。
+
+## 関連ファイル
+
+| ファイル | 内容 |
+|---|---|
+| `spec/acceptance.md` | 受け入れチェックリスト。管理役はこれで判定する |
+| `spec/ports.md` | ポートと接続先の割り当て |
+| `spec/worker-brief.md` | 作業役への共通指示のテンプレート |
+| `spec/assets/conduit.css` | 全実装共通のCSS(編集禁止) |
+
+## 進め方
+
+- Orca のオーケストレーションで、管理役1人と作業役5人(各 worktree)で進める。
+- ① spring を先に作り、REST API ができたら ②〜⑤ を並列で進める。
+- 並列で作るため、実装の順番による慣れの影響は小さい(記事ではそう書ける)。
 
 ## 撤退ライン
 
