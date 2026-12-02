@@ -1,0 +1,49 @@
+---
+import { actions } from 'astro:actions';
+import type { User } from '../lib/auth';
+
+interface Props {
+  user: User | null;
+}
+
+const { user } = Astro.props;
+const path = Astro.url.pathname;
+const linkClass = (active: boolean) => ['nav-link', { active }];
+---
+
+<nav class="navbar navbar-light">
+  <div class="container">
+    <a class="navbar-brand" href="/">conduit</a>
+    <ul class="nav navbar-nav pull-xs-right">
+      <li class="nav-item">
+        <a class:list={linkClass(path === '/')} href="/">Home</a>
+      </li>
+      {
+        user ? (
+          <>
+            <li class="nav-item">
+              <a class:list={linkClass(path === '/editor')} href="/editor">New Article</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#" data-logout>Sign out ({user.username})</a>
+              {/* ログアウトは状態を変えるので POST。送り先はトップに固定する。 */}
+              <form id="logout-form" method="POST" action={`/${actions.logout}`} hidden></form>
+            </li>
+          </>
+        ) : (
+          <li class="nav-item">
+            <a class:list={linkClass(path === '/login')} href="/login">Sign in</a>
+          </li>
+        )
+      }
+    </ul>
+  </div>
+</nav>
+
+<script>
+  // 見た目は他のナビと同じリンクにして、送信だけ JS で行う。CSRF は Astro の security.checkOrigin(既定で有効)で防ぐ。
+  document.querySelector('[data-logout]')?.addEventListener('click', (event) => {
+    event.preventDefault();
+    document.querySelector<HTMLFormElement>('#logout-form')?.requestSubmit();
+  });
+</script>

@@ -1,0 +1,11 @@
+---
+interface Props {
+  tags: string[];
+}
+
+const { tags } = Astro.props;
+---
+
+<ul class="tag-list">
+  {tags.map((tag) => <li class="tag-default tag-pill tag-outline">{tag}</li>)}
+</ul>

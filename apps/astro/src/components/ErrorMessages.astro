@@ -1,0 +1,17 @@
+---
+interface Props {
+  errors: string[];
+}
+
+const { errors } = Astro.props;
+---
+
+{
+  errors.length > 0 && (
+    <ul class="error-messages">
+      {errors.map((error) => (
+        <li>{error}</li>
+      ))}
+    </ul>
+  )
+}

@@ -1,0 +1,78 @@
+---
+import { actions } from 'astro:actions';
+import ArticlePreview from '../components/ArticlePreview.astro';
+import Pagination from '../components/Pagination.astro';
+import Layout from '../layouts/Layout.astro';
+import { listArticles, popularTags } from '../lib/articles';
+import { getCurrentUser } from '../lib/auth';
+
+// ログアウト後は GET し直す。
+if (Astro.getActionResult(actions.logout)) return Astro.redirect('/');
+
+const user = await getCurrentUser(Astro.session);
+const tag = Astro.url.searchParams.get('tag') || undefined;
+const pageParam = Number(Astro.url.searchParams.get('page') ?? 1);
+const page = Number.isInteger(pageParam) && pageParam >= 1 ? Math.min(pageParam, 1_000_000) : 1;
+
+const [{ articles, totalPages }, tags] = await Promise.all([
+  listArticles({ tag, page, viewerId: user?.id }),
+  popularTags(),
+]);
+---
+
+<Layout user={user}>
+  <div class="home-page">
+    <div class="banner">
+      <div class="container">
+        <h1 class="logo-font">conduit</h1>
+        <p>A place to share your knowledge.</p>
+      </div>
+    </div>
+
+    <div class="container page">
+      <div class="row">
+        <div class="col-md-9">
+          <div class="feed-toggle">
+            <ul class="nav nav-pills outline-active">
+              <li class="nav-item">
+                <a class:list={['nav-link', { active: !tag }]} href="/">Global Feed</a>
+              </li>
+              {
+                tag && (
+                  <li class="nav-item">
+                    <a class="nav-link active" href={`/?${new URLSearchParams({ tag })}`}># {tag}</a>
+                  </li>
+                )
+              }
+            </ul>
+          </div>
+
+          {
+            articles.length === 0 ? (
+              <div class="article-preview">No articles are here... yet.</div>
+            ) : (
+              articles.map((article) => <ArticlePreview article={article} />)
+            )
+          }
+
+          <Pagination page={page} totalPages={totalPages} tag={tag} />
+        </div>
+
+        <div class="col-md-3">
+          <div class="sidebar">
+            <p>Popular Tags</p>
+            <div class="tag-list">
+              {
+                tags.map((name) => (
+                  <a href={`/?${new URLSearchParams({ tag: name })}`} class="tag-pill tag-default">
+                    {name}
+                  </a>
+                ))
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</Layout>

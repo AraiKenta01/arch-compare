@@ -1,0 +1,19 @@
+---
+import { actions } from 'astro:actions';
+import Editor from '../../components/Editor.astro';
+import Layout from '../../layouts/Layout.astro';
+import { getCurrentUser } from '../../lib/auth';
+import { articlePath } from '../../lib/format';
+
+const user = await getCurrentUser(Astro.session);
+if (!user) return Astro.redirect('/login');
+
+const result = Astro.getActionResult(actions.saveArticle);
+if (result?.data?.ok) return Astro.redirect(articlePath(result.data.slug));
+if (result?.error) return new Response(result.error.code, { status: result.error.status });
+const failure = result?.data?.ok === false ? result.data : undefined;
+---
+
+<Layout title="New Article" user={user}>
+  <Editor fields={failure?.fields ?? { title: '', description: '', body: '', tags: '' }} errors={failure?.errors ?? []} />
+</Layout>

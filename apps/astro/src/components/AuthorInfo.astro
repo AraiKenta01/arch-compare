@@ -1,0 +1,16 @@
+---
+import type { Article } from '../lib/articles';
+import { formatDate } from '../lib/format';
+
+interface Props {
+  article: Article;
+}
+
+const { article } = Astro.props;
+---
+
+{article.authorImage && <a><img src={article.authorImage} /></a>}
+<div class="info">
+  <a class="author">{article.authorName}</a>
+  <span class="date">{formatDate(article.createdAt)}</span>
+</div>

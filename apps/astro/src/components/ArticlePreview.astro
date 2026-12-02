@@ -1,0 +1,26 @@
+---
+import type { Article } from '../lib/articles';
+import { articlePath } from '../lib/format';
+import AuthorInfo from './AuthorInfo.astro';
+import FavoriteButton from './FavoriteButton';
+import TagList from './TagList.astro';
+
+interface Props {
+  article: Article;
+}
+
+const { article } = Astro.props;
+---
+
+<div class="article-preview">
+  <div class="article-meta">
+    <AuthorInfo article={article} />
+    <FavoriteButton client:load slug={article.slug} favorited={article.favorited} count={article.favoritesCount} />
+  </div>
+  <a href={articlePath(article.slug)} class="preview-link">
+    <h1>{article.title}</h1>
+    <p>{article.description}</p>
+    <span>Read more...</span>
+    <TagList tags={article.tags} />
+  </a>
+</div>

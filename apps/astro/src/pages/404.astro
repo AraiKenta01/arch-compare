@@ -1,0 +1,12 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { getCurrentUser } from '../lib/auth';
+
+const user = await getCurrentUser(Astro.session);
+---
+
+<Layout title="Not Found" user={user}>
+  <div class="container page">
+    <h1>404 Not Found</h1>
+  </div>
+</Layout>

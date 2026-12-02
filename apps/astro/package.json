@@ -1,0 +1,37 @@
+{
+  "name": "conduit-astro",
+  "private": true,
+  "type": "module",
+  "version": "0.0.0",
+  "engines": {
+    "node": ">=26.14.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "start": "HOST=localhost PORT=4321 node ./dist/server/entry.mjs",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "@astrojs/node": "11.1.15",
+    "@astrojs/react": "7.1.9",
+    "@nanostores/react": "2.0.1",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "astro": "7.4.14",
+    "drizzle-orm": "0.45.4",
+    "marked": "18.4.0",
+    "nanostores": "1.5.5",
+    "pg": "8.23.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "sanitize-html": "2.18.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@types/node": "26.6.11",
+    "@types/pg": "8.23.1",
+    "@types/sanitize-html": "2.16.2",
+    "typescript": "6.0.3"
+  }
+}

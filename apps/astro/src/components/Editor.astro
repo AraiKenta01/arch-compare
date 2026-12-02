@@ -1,0 +1,42 @@
+---
+import { actions } from 'astro:actions';
+import type { ArticleFields } from '../lib/validation';
+import ErrorMessages from './ErrorMessages.astro';
+
+interface Props {
+  /** 編集する記事の slug。新規投稿では指定しない。 */
+  slug?: string;
+  fields: ArticleFields;
+  errors: string[];
+}
+
+const { slug, fields, errors } = Astro.props;
+---
+
+<div class="editor-page">
+  <div class="container page">
+    <div class="row">
+      <div class="col-md-10 offset-md-1 col-xs-12">
+        <ErrorMessages errors={errors} />
+        <form method="POST" action={actions.saveArticle}>
+          {slug && <input type="hidden" name="slug" value={slug} />}
+          <fieldset>
+            <fieldset class="form-group">
+              <input type="text" name="title" class="form-control form-control-lg" placeholder="Article Title" value={fields.title} />
+            </fieldset>
+            <fieldset class="form-group">
+              <input type="text" name="description" class="form-control" placeholder="What's this article about?" value={fields.description} />
+            </fieldset>
+            <fieldset class="form-group">
+              <textarea name="body" class="form-control" rows="8" placeholder="Write your article (in markdown)" set:text={`\n${fields.body}`} />
+            </fieldset>
+            <fieldset class="form-group">
+              <input type="text" name="tags" class="form-control" placeholder="Enter tags" value={fields.tags} />
+            </fieldset>
+            <button class="btn btn-lg pull-xs-right btn-primary" type="submit">Publish Article</button>
+          </fieldset>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
