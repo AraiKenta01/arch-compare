@@ -47,7 +47,7 @@ export default function FavoriteButton({ slug, favorited, count, label }: Props)
     <button type="button" className={className} onClick={toggle} disabled={isPending}>
       {label ? (
         <>
-          ♥&nbsp; {current.favorited ? 'Unfavorite' : 'Favorite'} {label}{' '}
+          ♥ {current.favorited ? 'Unfavorite' : 'Favorite'} {label}{' '}
           <span className="counter">({current.count})</span>
         </>
       ) : (

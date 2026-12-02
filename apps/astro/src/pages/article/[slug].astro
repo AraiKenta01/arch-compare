@@ -28,7 +28,7 @@ const deleteFormId = 'delete-article';
       <div class="container">
         <h1>{article.title}</h1>
         <div class="article-meta">
-          <ArticleMeta article={article} label="Post" deleteFormId={isAuthor ? deleteFormId : undefined} />
+          <ArticleMeta article={article} label="Post" isAuthor={isAuthor} deleteFormId={deleteFormId} />
         </div>
       </div>
     </div>
@@ -45,7 +45,7 @@ const deleteFormId = 'delete-article';
 
       <div class="article-actions">
         <div class="article-meta">
-          <ArticleMeta article={article} label="Article" deleteFormId={isAuthor ? deleteFormId : undefined} />
+          <ArticleMeta article={article} label="Article" isAuthor={isAuthor} deleteFormId={deleteFormId} />
         </div>
       </div>
     </div>

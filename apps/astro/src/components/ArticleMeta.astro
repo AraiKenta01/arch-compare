@@ -9,21 +9,22 @@ interface Props {
   article: Article;
   /** お気に入りボタンの文言。公式テンプレートは上が "Post"、下が "Article" */
   label: 'Post' | 'Article';
-  /** 著者本人のときだけ渡す。削除フォームの id */
-  deleteFormId?: string;
+  /** 著者本人には編集・削除、それ以外にはお気に入りボタンを出す */
+  isAuthor: boolean;
+  deleteFormId: string;
 }
 
-const { article, label, deleteFormId } = Astro.props;
+const { article, label, isAuthor, deleteFormId } = Astro.props;
 ---
 
 <AuthorInfo article={article} />
-<FavoriteButton client:load slug={article.slug} favorited={article.favorited} count={article.favoritesCount} label={label} />
 {
-  deleteFormId && (
+  isAuthor ? (
     <>
-      {' '}
       <a class="btn btn-sm btn-outline-secondary" href={editorPath(article.slug)}>Edit Article</a>{' '}
       <button class="btn btn-sm btn-outline-danger" type="submit" form={deleteFormId}>Delete Article</button>
     </>
+  ) : (
+    <FavoriteButton client:load slug={article.slug} favorited={article.favorited} count={article.favoritesCount} label={label} />
   )
 }
