@@ -56,6 +56,18 @@
 - 全実装が同じDBを使う(②はAPI経由)。スキーマを実装ごとに変えない。ORMのマイグレーション機能は使わず、既存のスキーマに合わせてモデルを定義する。
 - 起動: リポジトリ直下で `docker compose up -d db`。接続先は `postgres://conduit:conduit@localhost:5432/conduit`。
 
+## 決定事項(実装中に追加。全実装に適用)
+
+| 項目 | 決定 |
+|---|---|
+| avatar | `users.image` が NULL のときは画面に `<img>` を出さない(APIは `image: null`) |
+| 著者名のリンク | `<a class="author">` を `href` なしで出す |
+| 日付表示 | `November 1, 2026` 形式(en-US long、タイムゾーンは Asia/Tokyo) |
+| 長さの上限 | タイトル100文字、概要255文字、タグ名50文字。超えたら500にせず、フォームの上にエラーを出す |
+| エラー文言 | `title can't be blank`(`description`、`body` も同じ形)、`title is too long (maximum is 100 characters)`、`description is too long (maximum is 255 characters)`、`tag is too long (maximum is 50 characters)` |
+| slug | タイトルを小文字化し、Unicodeの文字と数字以外を `-` にする(日本語は残す)。空になったら `article`。重複は `-2`、`-3`。編集でタイトルが変わったら本家どおり slug も作り直す |
+| ①のREST APIの範囲 | `POST /api/users/login`、`GET /api/user`、`GET /api/articles`(`tag`、`limit`、`offset` のみ)、記事1件の GET と POST / PUT / DELETE、favorite の POST / DELETE、`GET /api/tags`。`author` / `favorited` 絞り込み、登録、プロフィール、コメント、feed は作らない。形式とステータスは現行の本家仕様(一覧は `body` なし、検証エラー422、401 / 403 / 404) |
+
 ## 関連ファイル
 
 | ファイル | 内容 |
