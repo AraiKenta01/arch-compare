@@ -11,8 +11,9 @@
                         <NavLink class="nav-link" href="/editor" Match="NavLinkMatch.All">New Article</NavLink>
                     </li>
                     <li class="nav-item">
-                        <form method="post" action="/logout">
-                            <button type="submit" name="action" value="logout" class="nav-link btn btn-sm btn-outline-secondary">Sign out (@context.User.Identity?.Name)</button>
+                        <a class="nav-link" href="#" data-submit-form="logout-form">Sign out (@context.User.Identity?.Name)</a>
+                        <form id="logout-form" method="post" action="/logout" hidden>
+                            <input type="hidden" name="source" value="nav" />
                         </form>
                     </li>
                 </Authorized>

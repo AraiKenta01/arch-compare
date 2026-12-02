@@ -53,6 +53,7 @@ cd <出力先> && dotnet Conduit.dll
 | `Components/Shared/FavoriteButton.razor` | 唯一の対話型コンポーネント(`@rendermode="InteractiveServer"` で配置) |
 | `Services` | 記事の読み書き、slug、Markdown、日付表示 |
 | `Data` | 既存スキーマに合わせた EF Core のモデル。マイグレーションは使わない |
+| `wwwroot/submit-form.js` | ナビの「Sign out」リンクから、隠したPOSTフォームを送る数行のJS |
 | `wwwroot/conduit.css` | `spec/assets/conduit.css` の無編集コピー |
 
 ## お気に入りボタンの仕組み

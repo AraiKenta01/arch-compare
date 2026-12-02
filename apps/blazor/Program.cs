@@ -41,7 +41,7 @@ app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
 // [FromForm] で受けることで、.NET 11 の自動CSRF保護(クロスサイトのフォーム送信は400)がかかる
-app.MapPost("/logout", async (HttpContext context, [FromForm] string action) =>
+app.MapPost("/logout", async (HttpContext context, [FromForm] string source) =>
 {
     await context.SignOutAsync();
     return Results.LocalRedirect("/");
