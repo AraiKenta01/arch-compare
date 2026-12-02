@@ -68,6 +68,10 @@
 | slug | タイトルを小文字化し、Unicodeの文字と数字以外を `-` にする(日本語は残す)。空になったら `article`。重複は `-2`、`-3`。編集でタイトルが変わったら本家どおり slug も作り直す |
 | ①のREST APIの範囲 | `POST /api/users/login`、`GET /api/user`、`GET /api/articles`(`tag`、`limit`、`offset` のみ)、記事1件の GET と POST / PUT / DELETE、favorite の POST / DELETE、`GET /api/tags`。`author` / `favorited` 絞り込み、登録、プロフィール、コメント、feed は作らない。形式とステータスは現行の本家仕様(一覧は `body` なし、検証エラー422、401 / 403 / 404) |
 | タグの並び | 記事のタグは名前順。人気タグは記事数の多い順(同数なら名前順)で最大10件 |
+| お気に入りボタンの文言 | 一覧は `♥ n`。詳細は上が `♥ Favorite Post (n)`、下が `♥ Favorite Article (n)`。お気に入り済みは `Unfavorite` |
+| 詳細のボタンの出し分け | 著者本人には「Edit Article」「Delete Article」だけ、それ以外(未ログインを含む)にはお気に入りボタンだけを出す |
+| タグ絞り込み中のタブ | `# react` の形(アイコンは使わない) |
+| 404 の画面 | `404 Not Found` と表示する |
 
 ## 関連ファイル
 
