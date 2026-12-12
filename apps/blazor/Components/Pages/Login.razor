@@ -48,6 +48,7 @@
         if (user is null)
         {
             _errors = ["email or password is invalid"];
+            Input.Password = null; // 失敗後もメールは残し、パスワードは空に戻す
             return;
         }
 
