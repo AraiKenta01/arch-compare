@@ -28,6 +28,7 @@ const login = async (p, email) => {
   await go(p, '/login');
   await p.getByPlaceholder('Email').fill(email); await p.getByPlaceholder('Password').fill('whatever');
   await p.getByRole('button', { name: 'Sign in' }).click(); await settle(p);
+  if (!email.startsWith('nobody')) await p.getByText(/^Sign out \(/).first().waitFor({ timeout: 10000 }).catch(() => {});
 };
 const logout = async p => { await p.getByText(/^Sign out \(/).first().click(); await settle(p); await p.reload({ waitUntil: 'load' }); await settle(p); };
 const fillEditor = async (p, { title, description, body, tags }) => {
@@ -36,7 +37,16 @@ const fillEditor = async (p, { title, description, body, tags }) => {
   await p.getByPlaceholder('Write your article (in markdown)').fill(body);
   await p.getByPlaceholder('Enter tags').fill(tags ?? '');
 };
-const publish = async p => { await p.getByRole('button', { name: 'Publish Article' }).click(); await settle(p); };
+// 時間待ちではなく、結果(詳細への移動 または エラー表示)が出るのを待つ。負荷が高い環境でも、投稿の途中で次の操作に進まないようにする
+const publish = async p => {
+  const before = p.url();
+  await p.getByRole('button', { name: 'Publish Article' }).click();
+  await Promise.race([
+    p.waitForURL(u => u.toString() !== before && !/\/editor(\/|$)/.test(new URL(u.toString()).pathname), { timeout: 10000 }).catch(() => {}),
+    p.locator('.error-messages').waitFor({ timeout: 10000 }).catch(() => {}),
+  ]);
+  await settle(p);
+};
 const noMaxlength = p => p.getByPlaceholder('Article Title').evaluate(e => e.removeAttribute('maxlength'));
 const errorsText = async p => (await p.locator('.error-messages').allInnerTexts()).join('\n');
 
@@ -241,7 +251,8 @@ await R.check('E-08', '編集画面のタグ入力は「, 」(カンマと空白
   return v === 'alpha, zeta' ? true : `"${v}"`;
 });
 await R.check('E-07', '自分の記事を削除すると一覧へ移動し、記事が消えている', async () => {
-  await go(alice, slug2); await alice.getByText('Delete Article').first().click(); await settle(alice);
+  await go(alice, slug2); await alice.getByText('Delete Article').first().click();
+  await alice.waitForURL(u => new URL(u.toString()).pathname === '/', { timeout: 10000 }).catch(() => {}); await settle(alice);
   if (pathOf(alice) !== '/') return `一覧に移動していない: ${pathOf(alice)}`;
   await go(anon, slug2);
   return (await anon.locator('body').innerText()).includes('404') ? true : '削除した記事がまだ開ける';
