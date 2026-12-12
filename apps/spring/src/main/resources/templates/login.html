@@ -11,7 +11,7 @@
         </ul>
         <form th:action="@{/login}" method="post">
           <fieldset class="form-group">
-            <input class="form-control form-control-lg" type="text" name="email" placeholder="Email">
+            <input class="form-control form-control-lg" type="text" name="email" placeholder="Email" th:value="${email}">
           </fieldset>
           <fieldset class="form-group">
             <input class="form-control form-control-lg" type="password" name="password" placeholder="Password">

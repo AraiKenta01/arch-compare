@@ -15,6 +15,7 @@ import org.springframework.http.MediaType;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.AccessDeniedHandler;
@@ -24,6 +25,8 @@ import org.springframework.security.web.authentication.logout.LogoutSuccessHandl
 import org.springframework.security.web.csrf.CsrfException;
 import org.springframework.security.web.savedrequest.HttpSessionRequestCache;
 import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.servlet.FlashMap;
+import org.springframework.web.servlet.support.SessionFlashMapManager;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
@@ -76,7 +79,7 @@ class SecurityConfig {
 				.formLogin(form -> form
 						.loginPage("/login")
 						.usernameParameter("email")
-						.failureUrl("/login?error"))
+						.failureHandler(SecurityConfig::redirectBackToLogin))
 				.logout(logout -> logout.logoutSuccessHandler(redirectHome()))
 				.requestCache(cache -> cache.requestCache(requestCache))
 				.exceptionHandling(errors -> errors
@@ -98,6 +101,15 @@ class SecurityConfig {
 							}
 						}))
 				.build();
+	}
+
+	/** ログイン失敗: メールアドレスだけをフラッシュ属性で次の /login に渡す(パスワードは渡さない)。 */
+	private static void redirectBackToLogin(HttpServletRequest request, HttpServletResponse response,
+			AuthenticationException ex) throws IOException {
+		FlashMap flash = new FlashMap();
+		flash.put("email", request.getParameter("email"));
+		new SessionFlashMapManager().saveOutputFlashMap(flash, request, response);
+		response.sendRedirect(request.getContextPath() + "/login?error");
 	}
 
 	private static LogoutSuccessHandler redirectHome() {
