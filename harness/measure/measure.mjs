@@ -87,19 +87,21 @@ for (const kind of Object.keys(PAGES)) {
   }
 }
 
-// HTML に記事が最初から入っているか(JS なしで見えるか)
+// JS を切ったとき、記事が「見える」か(非表示の要素は数えない。ストリーミングで hidden の中に入っている実装があるため)
 out.noJs = {};
 {
   const { ctx, page } = await newPage('normal', { javaScriptEnabled: false });
+  const visibleCount = sel => page.evaluate(s => [...document.querySelectorAll(s)].filter(e => e.checkVisibility({ checkVisibilityCSS: true })).length, sel);
   await page.goto(base + '/', { waitUntil: 'load' }); await page.waitForTimeout(1500);
-  out.noJs.listTitles = await page.locator('.article-preview h1').count();
+  out.noJs.listTitles = await visibleCount('.article-preview h1');
+  out.noJs.listInDom = await page.locator('.article-preview h1').count();
   await page.goto(base + '/article/sample-article-30', { waitUntil: 'load' }); await page.waitForTimeout(1500);
-  out.noJs.detailParagraphs = await page.locator('.article-content p').count();
+  out.noJs.detailParagraphs = await visibleCount('.article-content p');
   await page.goto(base + '/login', { waitUntil: 'load' }); await page.waitForTimeout(800);
   try {
     await page.getByPlaceholder('Email').fill('alice@example.com'); await page.getByPlaceholder('Password').fill('x');
     await page.getByRole('button', { name: 'Sign in' }).click(); await page.waitForTimeout(2500);
-    out.noJs.loginWorks = (await page.locator('nav').innerText()).includes('Sign out');
+    out.noJs.loginWorks = await page.evaluate(() => [...document.querySelectorAll('nav')].filter(e => e.checkVisibility({ checkVisibilityCSS: true })).some(e => e.innerText.includes('Sign out')));
   } catch (e) { out.noJs.loginWorks = false; }
   await ctx.close();
 }

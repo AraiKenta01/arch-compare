@@ -102,13 +102,19 @@ measure_stage() {
   local l1 l2 l3=null
   l1=$(node measure/load.mjs "$base/" 3000 16); l2=$(node measure/load.mjs "$base/article/sample-article-30" 3000 16)
   [ -n "$needs" ] && l3=$(node measure/load.mjs "http://localhost:$(cfg "$needs" port)/api/articles?limit=10&offset=0" 3000 16)
+  # 1リクエストあたりのCPU時間(逐次1000件。コア数に左右されない指標)
+  local c0 c1 c2 cpu_list cpu_detail
+  node measure/load.mjs "$base/" 300 1 >/dev/null; c0=$(node lib/cpu.mjs "$g" | cut -d' ' -f1); node measure/load.mjs "$base/" 1000 1 >/dev/null; c1=$(node lib/cpu.mjs "$g" | cut -d' ' -f1)
+  cpu_list=$(node -e 'console.log(((+process.argv[2]-+process.argv[1])).toFixed(1))' "$c0" "$c1")
+  node measure/load.mjs "$base/article/sample-article-30" 300 1 >/dev/null; c0=$(node lib/cpu.mjs "$g" | cut -d' ' -f1); node measure/load.mjs "$base/article/sample-article-30" 1000 1 >/dev/null; c2=$(node lib/cpu.mjs "$g" | cut -d' ' -f1)
+  cpu_detail=$(node -e 'console.log(((+process.argv[2]-+process.argv[1])).toFixed(1))' "$c0" "$c2")
   local rss_load; rss_load=$(rss_group "$g")
   node -e '
-    const fs=require("fs"); const [out,app,st,ri,rb,rl,rs,l1,l2,l3]=process.argv.slice(1);
+    const fs=require("fs"); const [out,app,st,ri,rb,rl,rs,l1,l2,l3,cl,cd]=process.argv.slice(1);
     const b=JSON.parse(fs.readFileSync(out+"/measure-browser.json","utf8"));
-    const r={app,startup_s:+st,rss_mb:{idle:+ri,after_browser:+rb,after_load:+rl,spring_idle:rs==="null"?null:+rs},load:{list:JSON.parse(l1),detail:JSON.parse(l2),api:JSON.parse(l3)},...b};
+    const r={app,startup_s:+st,cpu:{list_ms:+cl,detail_ms:+cd},rss_mb:{idle:+ri,after_browser:+rb,after_load:+rl,spring_idle:rs==="null"?null:+rs},load:{list:JSON.parse(l1),detail:JSON.parse(l2),api:JSON.parse(l3)},...b};
     fs.writeFileSync(out+"/measure.json",JSON.stringify(r,null,1)); console.log("計測結果: "+out+"/measure.json");
-  ' "$HARNESS_OUT" "$app" "${STARTUP[$app]}" "$rss_idle" "$rss_browser" "$rss_load" "$spring_idle" "$l1" "$l2" "$l3"
+  ' "$HARNESS_OUT" "$app" "${STARTUP[$app]}" "$rss_idle" "$rss_browser" "$rss_load" "$spring_idle" "$l1" "$l2" "$l3" "$cpu_list" "$cpu_detail"
   node measure/report.mjs "$HARNESS_OUT/measure.json"
 }
 
