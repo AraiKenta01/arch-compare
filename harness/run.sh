@@ -130,6 +130,7 @@ for s in ${stages//,/ }; do
       else node visual/shots.mjs "${common[@]}" --shots "$HARNESS_OUT/shots" && node visual/compare.mjs "${common[@]}" --shots "$HARNESS_OUT/shots" --baseline "$HERE/baseline/spring" || rc=1; fi ;;
     acceptance) node tests/acceptance.mjs "${common[@]}" || rc=1 ;;
     measure) measure_stage || rc=1 ;;
+    favorite) node materials/favorite.mjs "${common[@]}" || rc=1 ;;
     static)
       ;; # static は後段(スキーマの前後比較のため、試験のあとに実行する)
     *) die "不明なステージ: $s" ;;

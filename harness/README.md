@@ -47,6 +47,13 @@ harness/measure.sh <name>
 
 JS量、表示までの時間(通常/モバイル相当)、SQL本数、お気に入りの通信、サーバー単体の処理速度、メモリを測る。数値は環境で揺れるので、**合否には使わない**。結果は `harness/out/<name>/measure.json`。
 
+## 記事の素材(合否なし)
+
+```sh
+harness/run.sh <name> --stages favorite        # ♥ を1回押したときの通信を記録 → harness/out/<name>/favorite.json
+node harness/materials/figure.mjs harness/out <出力先>   # 5実装を並べた図(PNG)
+```
+
 ## 前提
 
 | 道具 | 内容 |
