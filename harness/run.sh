@@ -16,6 +16,13 @@ while [ $# -gt 0 ]; do case $1 in
 [ -n "$(cfg "$app" port)" ] || die "使い方: run.sh <spring|vite-react|next|astro|blazor> [--stages ...] [--skip-build] [--keep] [--update-baseline]"
 [ -d "$ROOT/apps/$app" ] && [ -n "$(ls -A "$ROOT/apps/$app" 2>/dev/null)" ] || die "apps/$app がありません(このチェックアウトに実装が入っていません)"
 
+# ---- 同時実行の禁止(マシン全体で1本)。2つのハーネスが同じポート・同じDBを使うと、試験が混線するため ----
+LOCK=${HARNESS_LOCK:-/tmp/arch-compare-harness.lock}
+exec 9>"$LOCK"
+if ! flock -n 9; then
+  warn "ほかのハーネスが実行中です。終わるまで待ちます(最長30分)"
+  flock -w 1800 9 || die "待ちきれませんでした。実行中のハーネスを確認してください($LOCK)"
+fi
 port=$(cfg "$app" port); dbPort=$(cfg "$app" dbPort); needs=$(cfg "$app" needs)
 export HARNESS_OUT="$HERE/out/$app"; rm -rf "$HARNESS_OUT"; mkdir -p "$HARNESS_OUT"
 
@@ -66,7 +73,16 @@ start_target() { # target
     [ -s "$HARNESS_OUT/$t.pgid" ] && break; sleep 0.1; done
   PGIDS+=("$(cat "$HARNESS_OUT/$t.pgid" 2>/dev/null)")
   for i in $(seq 240); do
-    curl -sf -o /dev/null "http://localhost:$tport$ready" && { STARTUP[$t]=$((SECONDS - t0)); log "[$t] 起動しました(:$tport、${STARTUP[$t]}秒)"; return 0; }
+    # 起動したプロセス自身が落ちた(ポート衝突など)なら、他人のサーバーの応答を成功と取り違えずに失敗にする
+    if ! ps -eo pgid= | awk -v g="${PGIDS[-1]}" '$1==g {f=1} END {exit !f}'; then
+      tail -20 "$HARNESS_OUT/server-$t.log" >&2; die "[$t] 起動したプロセスが終了しました(ポート $tport の衝突など。ログ: $HARNESS_OUT/server-$t.log)"
+    fi
+    if curl -sf -o /dev/null "http://localhost:$tport$ready"; then
+      # そのポートを持っているのが、自分が起動したプロセスグループであることを確かめる
+      local owner; owner=$(ss -ltnp "sport = :$tport" 2>/dev/null | grep -o 'pid=[0-9]*' | head -1 | cut -d= -f2)
+      [ -n "$owner" ] && [ "$(ps -o pgid= -p "$owner" 2>/dev/null | tr -d ' ')" = "${PGIDS[-1]}" ] || die "[$t] ポート $tport を持っているのは、ハーネスが起動したプロセスではありません(他の実行と衝突した可能性)"
+      STARTUP[$t]=$((SECONDS - t0)); log "[$t] 起動しました(:$tport、${STARTUP[$t]}秒)"; return 0
+    fi
     sleep 0.5
   done
   tail -20 "$HARNESS_OUT/server-$t.log" >&2; die "[$t] 起動がタイムアウトしました(ログ: $HARNESS_OUT/server-$t.log)"
