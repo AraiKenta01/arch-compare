@@ -28,13 +28,13 @@
 
 ## 完了の条件
 
-- `spec/acceptance.md` の全項目を自分で確認した。
+- `harness/run.sh <name>` を実行し、全項目が PASS になった(`spec/acceptance.md` の全項目に対応している)。FAIL を残したまま完了にしない。ハーネス(`harness/`)は変更しない。
 - `apps/<name>/README.md` を書いた。
 - `notes/<name>.md` を `notes/_template.md` から作り、**事実の欄だけ**埋めた(構成とバージョン、かかった時間の目安)。3行メモの欄は人間が書くので空けておく。
 
 ## 完了報告に含めるもの
 
-- チェックリストの結果(満たせなかった項目があれば、その理由)
+- `harness/run.sh <name>` の結果(PASS/FAIL の件数と、`harness/out/<name>/result.json` の要約。FAIL が残る場合はその理由)
 - 使ったバージョンの一覧
 - 詰まった箇所と、どう解決したか(箇条書き)
 - 古い書き方や存在しないAPIを使ってしまい、直した箇所(あれば)

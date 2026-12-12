@@ -1,0 +1,59 @@
+{
+  "spring": {
+    "label": "① spring",
+    "kind": "mpa",
+    "port": 8080,
+    "dbPort": 55432,
+    "api": true,
+    "runtime": "java25",
+    "build": ["./gradlew bootJar -q"],
+    "start": "exec \"$JAVA25\" -jar build/libs/conduit-0.0.1-SNAPSHOT.jar",
+    "env": { "SPRING_DATASOURCE_URL": "jdbc:postgresql://localhost:{dbPort}/conduit" },
+    "ready": "/"
+  },
+  "vite-react": {
+    "label": "② vite-react",
+    "kind": "spa",
+    "port": 5173,
+    "dbPort": 55433,
+    "needs": "spring",
+    "apiBase": "http://localhost:8080/api",
+    "build": ["npm ci --no-audit --no-fund", "npm run build"],
+    "start": "exec ./node_modules/.bin/vite preview --port 5173 --strictPort",
+    "env": {},
+    "ready": "/"
+  },
+  "next": {
+    "label": "③ next",
+    "kind": "ssr",
+    "port": 3000,
+    "dbPort": 55434,
+    "build": ["npm ci --no-audit --no-fund", "npm run build"],
+    "start": "exec ./node_modules/.bin/next start --port 3000",
+    "env": { "DATABASE_URL": "postgres://conduit:conduit@localhost:{dbPort}/conduit" },
+    "ready": "/"
+  },
+  "astro": {
+    "label": "④ astro",
+    "kind": "island",
+    "port": 4321,
+    "dbPort": 55435,
+    "runtime": "node26",
+    "build": ["npm ci --no-audit --no-fund", "npm run build"],
+    "start": "exec node ./dist/server/entry.mjs",
+    "env": { "DATABASE_URL": "postgres://conduit:conduit@localhost:{dbPort}/conduit", "HOST": "localhost", "PORT": "4321" },
+    "ready": "/"
+  },
+  "blazor": {
+    "label": "⑤ blazor",
+    "kind": "circuit",
+    "port": 5000,
+    "dbPort": 55436,
+    "runtime": "dotnet",
+    "build": ["dotnet restore --locked-mode", "dotnet publish -c Release -o \"$HARNESS_OUT/publish\""],
+    "startDir": "$HARNESS_OUT/publish",
+    "start": "exec dotnet Conduit.dll --urls http://localhost:5000",
+    "env": { "ConnectionStrings__Conduit": "Host=localhost;Port={dbPort};Database=conduit;Username=conduit;Password=conduit" },
+    "ready": "/"
+  }
+}

@@ -4,7 +4,7 @@
 
 ## 必ず従うこと
 
-- 仕様は `spec/` がすべて(`README.md` 仕様、`acceptance.md` 受け入れ条件、`ports.md` ポート、`worker-brief.md` 作業役への指示)。機能を足さない。迷ったら本家RealWorldの仕様に合わせる。
+- 仕様は `spec/` がすべて(`README.md` 仕様、`acceptance.md` 受け入れ条件、`ports.md` ポート、`worker-brief.md` 作業役への指示)。受け入れ条件は `harness/` の試験で実行できる。機能を足さない。迷ったら本家RealWorldの仕様に合わせる。
 - DBスキーマは `spec/schema.sql` で固定。実装側でスキーマを変えたり、ORMのマイグレーションで作り直したりしない。
 - 作業は指定された `apps/<name>/` の中だけで行う。他の実装のコードを参照・流用しない(②`vite-react` が①`spring` のREST APIを呼ぶことだけは例外)。
 - 各フレームワークの**現在の推奨の書き方**で書く。古いAPIや非推奨の書き方(例: Next.jsのPages Router)を使わない。バージョンが不確かなら公式ドキュメントを確認する。
@@ -14,8 +14,8 @@
 
 ## 役割(Orca)
 
-- **管理役**: main のチェックアウトで動く。コードは書かない。`spec/worker-brief.md` で作業役に指示し、`spec/acceptance.md` で判定し、満たしたら main にマージする。
-- **作業役**: 自分の worktree の `apps/<name>/` だけを触る。`spec/` や他の実装は変更しない。
+- **管理役**: main のチェックアウトで動く。`apps/` のコードは書かない。`spec/worker-brief.md` で作業役に指示し、`harness/run.sh <name>` を再実行して `spec/acceptance.md` で判定し、満たしたら main にマージする。`spec/` と `harness/` を保守するのは管理役だけ。
+- **作業役**: 自分の worktree の `apps/<name>/` だけを触る。`spec/`、`harness/`、他の実装は変更しない。完了の前に `harness/run.sh <name>` を実行し、全項目が PASS であることを確かめる(前提と使い方は `harness/README.md`)。
 
 ## 各実装の構成
 
@@ -34,6 +34,15 @@ docker compose up -d db   # PostgreSQL(スキーマとシードは自動投入)
 ```
 
 DBを初期状態に戻すときは `docker compose down -v` してから起動し直す。
+
+## ハーネス(検証)
+
+```sh
+harness/run.sh <spring|vite-react|next|astro|blazor>   # 使い捨てDB → ビルド → 起動 → 試験 → 停止
+harness/measure.sh <name>                               # 計測(合否なし)
+```
+
+共有DB(5432)には書き込まない。結果は `harness/out/<name>/`(コミットしない)。
 
 ## 実装を終えたら
 
