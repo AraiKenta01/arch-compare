@@ -15,6 +15,8 @@ export function LoginPage() {
 
   const login = useMutation({
     mutationFn: () => api.login(email, password),
+    // 失敗したらメールは残し、パスワードだけ空にする。
+    onError: () => setPassword(''),
     onSuccess: async (data) => {
       // ログインの応答をそのまま現在のユーザーにして、GET /api/user を省く。
       queryClient.setQueryData(userQuery(data.user.token).queryKey, data)
