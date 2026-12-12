@@ -28,7 +28,7 @@ async function EditArticle({ params }: { params: PageProps<"/editor/[slug]">["pa
   const { title, description, body, tags } = article;
   return (
     <ResetOnNavigation>
-      <EditorForm key={article.id} articleId={article.id} initial={{ title, description, body, tagList: tags.join(",") }} />
+      <EditorForm key={article.id} articleId={article.id} initial={{ title, description, body, tagList: tags.join(", ") }} />
     </ResetOnNavigation>
   );
 }
